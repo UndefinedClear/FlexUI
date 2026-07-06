@@ -17,3 +17,4 @@ print(f"Standart: {standart_reward} Gold | In case G/C = 80")
 print(f"Cheat: {cheat_reward} Gold | In case G/C = 122")
 print(f"Difference: {cheat_reward-standart_reward} Gold")
 print("="*50)
+

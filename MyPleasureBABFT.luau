@@ -1050,10 +1050,34 @@ menu:AddLabel("Управление Всяким", {
 })
 
 -- Поиск игрока (Используется и для киллов, и для флинга)
-usernameInput = menu:AddTextBox("Введите Username цели...", function(text, enterPressed)
-    if enterPressed and #text > 0 then
-        findAndSelectPlayer(text)
+-- usernameInput = menu:AddTextBox("Введите Username цели...", function(text, enterPressed)
+--     if enterPressed and #text > 0 then
+--         findAndSelectPlayer(text)
+--     end
+-- end)
+
+menu:AddLabel("Цель (Игрок)", {Font = Enum.Font.GothamBold, TextColor = Color3.fromRGB(255, 100, 100)})
+
+local playerList = {}
+for _, plr in ipairs(Players:GetPlayers()) do
+    if plr ~= player then table.insert(playerList, plr.Name) end
+end
+
+local playerSelect = menu:AddSelect(playerList, playerList[1] or "", function(selectedName)
+    foundTargetPlayer = Players:FindFirstChild(selectedName)
+    if foundTargetPlayer and flingStatusText then
+        flingStatusText:SetText("Цель: " .. foundTargetPlayer.Name .. " [ГОТОВ]")
+        flingStatusText:SetColor(Color3.fromRGB(0, 255, 150))
     end
+end)
+
+menu:AddButton("🔄 Обновить список игроков", function()
+    playerList = {}
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player then table.insert(playerList, plr.Name) end
+    end
+    playerSelect:SetElementsArray(playerList)
+    print("[UI] Список игроков обновлён")
 end)
 
 flingStatusText = menu:AddLabel("Цель: не выбрана", {
@@ -1064,7 +1088,7 @@ flingStatusText = menu:AddLabel("Цель: не выбрана", {
 })
 
 local function refresh_player_searched()
-    local text = usernameInput:GetValue()
+    local text = playerSelect:GetValue()
     if #text > 0 then
         findAndSelectPlayer(text)
     else
@@ -1107,6 +1131,25 @@ menu:AddToggle("👁️ Следить за целью (мышью)", false, fun
         StartSpectate(foundTargetPlayer)
     else
         StopSpectate()
+    end
+end)
+
+menu:AddButton("🚀 Fling Цель", function()
+    if foundTargetPlayer then
+        local root = foundTargetPlayer.Character and foundTargetPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            root.Velocity = Vector3.new(0, 800, 0)
+            print("Цель подброшена")
+        end
+    end
+end)
+
+menu:AddButton("🌪️ Fling Всех Рядом", function()
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player and plr.Character then
+            local r = plr.Character:FindFirstChild("HumanoidRootPart")
+            if r then r.Velocity = Vector3.new(math.random(-600,600), 700, math.random(-600,600)) end
+        end
     end
 end)
 
